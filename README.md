@@ -1,8 +1,10 @@
 # 日序 · Rixu
 
-**[下载 Windows 版（Rixu.zip）](https://github.com/dasdgbvkczxvr/Rixu/raw/main/Rixu.zip)**　·　[查看最新版本](https://github.com/dasdgbvkczxvr/Rixu/releases/latest)　·　[使用说明](docs/guide.txt)　·　[反馈问题](https://github.com/dasdgbvkczxvr/Rixu/issues)
+**[下载 Windows 版（ZIP，解压即用）](https://github.com/dasdgbvkczxvr/Rixu/archive/main.zip)**　·　[版本说明](https://github.com/dasdgbvkczxvr/Rixu/releases/latest)　·　[使用指南](docs/guide.txt)　·　[反馈问题](https://github.com/dasdgbvkczxvr/Rixu/issues)
 
-下载后先解压整个压缩包，再双击 `日序.exe`。免安装、免登录，数据保存在本机。需要 Windows 和 .NET Framework 4.8。程序未做数字签名，压缩包里附有对应源码。
+下载后解压，打开 `Rixu-main` 文件夹，双击 **`日序.exe`** 即可。普通用户无需编译，`src` 目录里是对应的完整源码。
+
+免安装、免登录，数据保存在本机。需要 Windows 和 .NET Framework 4.8。程序未做数字签名。
 
 ## 给明天留一条安排
 
@@ -40,6 +42,17 @@
 - 提醒需要日序保持运行。想关闭窗口后继续提醒，可在设置中开启收至系统托盘。
 - 数据保存在 `%LOCALAPPDATA%\RiXuPlanner`，使用本机 XML 文件，没有云同步或加密。换机或更新前可在设置中导出备份。请勿在公开反馈中上传个人备份。
 - 节日按当地日历日显示，部分活动只记传统日期或开幕日。[日期依据](docs/festivals.txt)
+
+<details>
+<summary>核对 1.0 版日序.exe 的 SHA-256</summary>
+
+在解压后的程序目录中打开 PowerShell，运行 `Get-FileHash -LiteralPath .\日序.exe -Algorithm SHA256`。本版程序的校验值如下。
+
+```text
+B378AEEF9803A7C0693FD4AD4821AC0E6288AF14775A622F51757863DDC8AB7C
+```
+
+</details>
 
 ## 从源码构建
 
