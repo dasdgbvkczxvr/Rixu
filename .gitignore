@@ -1,0 +1,20 @@
+# Windows / editors
+Thumbs.db
+Desktop.ini
+.vs/
+.vscode/
+*.suo
+*.user
+# Generated files and private data
+*.exe
+*.ico
+*.pdb
+*.log
+*.tmp
+*.xml
+*.bak
+samples/
+backups/
+bin/
+obj/
+*.zip

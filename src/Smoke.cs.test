@@ -1,0 +1,146 @@
+// SPDX-License-Identifier: GPL-3.0-only
+using System;
+using System.IO;
+using System.Windows;
+using System.Linq;
+using System.Collections.Generic;
+using System.Windows.Media;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Threading;
+using Rixu;
+
+class Smoke
+{
+    static StreamWriter report;
+    static IEnumerable<T> Nodes<T>(DependencyObject p)
+        where T : DependencyObject
+    {
+        if (p is T)
+            yield return (T)p;
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(p); i++)
+            foreach (var x in Nodes<T>(VisualTreeHelper.GetChild(p, i)))
+                yield return x;
+    }
+
+    static Button Btn(DependencyObject p, string title)
+    {
+        return Nodes<Button>(p).First(x => x.IsVisible && ((x.Content as string) == title || Nodes<TextBlock>(x).Any(t => t.Text == title)));
+    }
+
+    static void Click(Button b)
+    {
+        b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    }
+
+    static void Check(bool ok, string note)
+    {
+        if (!ok)
+            throw new Exception(note);
+        report.WriteLine("OK  " + note);
+    }
+
+    static void Render(Window w)
+    {
+        w.UpdateLayout();
+        w.Dispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() =>
+        {
+        }));
+        w.UpdateLayout();
+    }
+
+    static Window App(Data db)
+    {
+        var w = new Rixu.Main(db);
+        w.ShowInTaskbar = false;
+        w.ShowActivated = false;
+        w.WindowStartupLocation = WindowStartupLocation.Manual;
+        w.Left = -28000;
+        w.Top = -28000;
+        w.Opacity = 0;
+        w.Show();
+        Render(w);
+        return w;
+    }
+
+    [STAThread]
+    static int Main()
+    {
+        var path = AppDomain.CurrentDomain.BaseDirectory;
+        using (report = new StreamWriter(Path.Combine(path, "smoke.log"), false))
+        {
+            report.AutoFlush = true;
+            try
+            {
+                var app = new Application
+                {
+                    ShutdownMode = ShutdownMode.OnExplicitShutdown
+                };
+                Disk.Root = Path.Combine(path, "samples", "smoke-" + Guid.NewGuid().ToString("N"));
+                var db = Data.Initial();
+                db.Sound = false;
+                db.Hotkey = false;
+                var w = App(db);
+                Check(w.IsLoaded && w.Title == "日序", "Production UI loaded");
+                Click(Btn(w, "新建"));
+                Render(w);
+                var title = Nodes<TextBox>(w).First(t => t.IsVisible && t.FontSize == 17);
+                title.Text = "新建的跨天任务";
+                var dates = Nodes<DatePicker>(w).Where(d => d.IsVisible).ToArray();
+                Check(dates.Length == 2 && dates[0].SelectedDate == DateTime.Today, "Start and end dates");
+                dates[1].SelectedDate = DateTime.Today.AddDays(2);
+                var rank = Nodes<ComboBox>(w).First(b => b.IsVisible && b.Items.Contains("重要且紧急"));
+                rank.SelectedIndex = 2;
+                Render(w);
+                Click(Btn(w, "添加"));
+                Render(w);
+                Check(db.Entries.Count == 1 && db.Entries[0].Rank == 2 && db.Entries[0].On(DateTime.Today.AddDays(2)), "Add via task editor");
+                Click(Btn(w, "四象限"));
+                Render(w);
+                Check(Btn(w, "新建的跨天任务") != null, "Task visible in quadrant");
+                Click(Btn(w, "日历"));
+                Render(w);
+                Check(Btn(w, "新建的跨天任务") != null, "Task visible in calendar");
+                Click(Btn(w, "习惯"));
+                Render(w);
+                Click(Btn(w, "添加习惯"));
+                Render(w);
+                Nodes<TextBox>(w).First(t => t.IsVisible && t.FontSize == 16).Text = "练习听力";
+                var units = Nodes<ComboBox>(w).First(b => b.IsVisible && b.Items.Contains("当天打卡"));
+                units.SelectedIndex = 2;
+                Render(w);
+                Click(Btn(w, "保存"));
+                Render(w);
+                Check(db.Habits.Count == 1 && db.Habits[0].Target == 25 && db.Habits[0].Unit == 2, "Create duration habit");
+                Click(Btn(w, "任务"));
+                Render(w);
+                Check(Btn(w, "练习听力") != null, "Habit in Today list");
+                Click(Btn(w, "番茄钟"));
+                Render(w);
+                Click(Btn(w, "选择任务或习惯"));
+                Render(w);
+                Click(Nodes<Button>(w).First(b => b.IsVisible && Nodes<TextBlock>(b).Any(t => t.Text.StartsWith("练习听力"))));
+                Render(w);
+                Click(Btn(w, "开始"));
+                Render(w);
+                Check(db.Timer.Running && db.Timer.Link == db.Habits[0].Id, "Link clock to habit");
+                db.Timer.SinceUtc = DateTime.UtcNow.AddMinutes(-2);
+                Click(Btn(w, "结束并记录"));
+                Render(w);
+                Check(db.Records.Count >= 1 && db.Records.Sum(r => r.Seconds) >= 120, "Record time from UI");
+                w.Close();
+                var load = Disk.Read(Disk.FileName);
+                var w2 = App(load);
+                Check(Btn(w2, "新建的跨天任务") != null && Btn(w2, "练习听力") != null && load.Records.Count > 0, "Relaunch with persisted tasks, habits and focus");
+                w2.Close();
+                app.Shutdown();
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                report.WriteLine(ex.ToString());
+                return 1;
+            }
+        }
+    }
+}
