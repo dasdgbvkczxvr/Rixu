@@ -1,6 +1,6 @@
 # 日序 · Rixu
 
-**[下载 Windows 版（Rixu.zip）](https://github.com/dasdgbvkczxvr/Rixu/releases/latest/download/Rixu.zip)**　·　[查看最新版本](https://github.com/dasdgbvkczxvr/Rixu/releases/latest)　·　[使用说明](docs/guide.txt)　·　[反馈问题](https://github.com/dasdgbvkczxvr/Rixu/issues)
+**[下载 Windows 版（Rixu.zip）](https://github.com/dasdgbvkczxvr/Rixu/raw/main/Rixu.zip)**　·　[查看最新版本](https://github.com/dasdgbvkczxvr/Rixu/releases/latest)　·　[使用说明](docs/guide.txt)　·　[反馈问题](https://github.com/dasdgbvkczxvr/Rixu/issues)
 
 下载后先解压整个压缩包，再双击 `日序.exe`。免安装、免登录，数据保存在本机。需要 Windows 和 .NET Framework 4.8。程序未做数字签名，压缩包里附有对应源码。
 
